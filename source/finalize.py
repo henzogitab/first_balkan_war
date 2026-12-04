@@ -10,6 +10,6 @@ props = [f"map.width={g['W']}", f"map.height={g['H']}", "map.scrollWrapX=false",
 open(MAP + "map.properties", "w").write("\n".join(props) + "\n")
 ROOT = MAP[:-len("map/")]
 if os.path.exists(MAP + "map.yml"): os.remove(MAP + "map.yml")
-open(ROOT + "map.yml", "w").write("map_name: First Balkan War\nversion: 1\ngames:\n  - game_name: First Balkan War\n    file_name: first_balkan_war.xml\n")
+open(ROOT + "map.yml", "w").write("map_name: first_balkan_war\nversion: 1\ngames:\n  - game_name: First Balkan War\n    file_name: first_balkan_war.xml\n")
 shutil.copy("/home/claude/first_balkan_war.xml", MAP + "games/first_balkan_war.xml")
 print("ok")
