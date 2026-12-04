@@ -1,0 +1,6 @@
+Constantinople  (2679,1549)
+Sofia  (1390,1042)
+Belgrade  (737,412)
+Cetinje  (386,1135)
+Athens  (1483,2458)
+Bucharest  (2024,523)

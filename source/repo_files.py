@@ -1,0 +1,36 @@
+# File letti dal server delle mappe di TripleA: description.html e preview.png nella cartella principale.
+from PIL import Image
+ROOT = "/home/claude/dist/first_balkan_war/"
+Image.open("/home/claude/build/preview_small.jpg").convert("RGB").resize((600, 621), Image.LANCZOS).save(ROOT + "preview.png", optimize=True)
+open(ROOT + "description.html", "w", encoding="utf-8").write(
+"<b>October 1912 &ndash; May 1913.</b> Bulgaria, Serbia, Greece and Montenegro form the Balkan League "
+"to drive the Ottoman Empire out of Europe.<br><br>"
+"7 powers, 62 territories, 12 sea zones, on a relief map drawn from real geographic data.<br><br>"
+"<b>Balkan League</b> (Bulgaria, Serbia, Montenegro, Greece): better armies, already on the borders.<br>"
+"<b>Ottoman Empire and Romania</b>: weaker, scattered troops but a larger economy, fortresses and interior railways.<br>"
+"<b>Italy</b> holds Rhodes as an armed neutral; Austria-Hungary is impassable.<br><br>"
+"Win by holding 9 of 12 victory cities at the end of a round, no turn limit. "
+"The League also wins at once by taking Constantinople.<br><br>"
+"Special units: Ottoman redif reserves, fortresses, trains and armoured trains that move only along railways, "
+"and factories of four sizes.")
+open(ROOT + "README.md", "w", encoding="utf-8").write("""# First Balkan War (TripleA map)
+
+October 1912 – May 1913. The Balkan League (Bulgaria, Serbia, Montenegro, Greece) against the Ottoman Empire, with Romania on the Ottoman side.
+
+![preview](preview.png)
+
+- 7 powers, 62 territories, 12 sea zones
+- Victory: 9 of 12 victory cities at the end of a round, or Constantinople for the League
+- Special units: redif, fortresses, trains and armoured trains (railways only), factories of four sizes
+
+Full rules and notes are in the game itself (`map/games/first_balkan_war.notes.html`).
+
+## Install
+
+Copy this folder into TripleA's `downloadedMaps` folder.
+
+## Sources
+
+`map/source` contains the Python scripts that generate the map, tiles, units and game XML. Map data: Natural Earth (public domain).
+""")
+print("ok")

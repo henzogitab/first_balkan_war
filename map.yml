@@ -1,0 +1,5 @@
+map_name: First Balkan War
+version: 1
+games:
+  - game_name: First Balkan War
+    file_name: first_balkan_war.xml
