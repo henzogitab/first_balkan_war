@@ -12,7 +12,8 @@ open(ROOT + "description.html", "w", encoding="utf-8").write(
 "to drive the Ottoman Empire out of Europe.<br><br>"
 "7 powers, 62 territories, 12 sea zones, on a relief map drawn from real geographic data.<br><br>"
 "<b>Balkan League</b> (Bulgaria, Serbia, Montenegro, Greece): better armies, already on the borders.<br>"
-"<b>Ottoman Empire and Romania</b>: weaker, scattered troops but a larger economy, fortresses and interior railways.<br>"
+"<b>Ottoman Empire</b>: weaker, scattered troops but a larger economy, fortresses and interior railways.<br>"
+"<b>Romania</b> waits behind the Danube: it enters the war at round 5 (June 1913), or earlier if Bulgaria leaves the river unguarded.<br>"
 "<b>Italy</b> holds Rhodes as an armed neutral; Austria-Hungary is impassable.<br><br>"
 "Win by holding 9 of 12 victory cities at the end of a round, no turn limit. "
 "The League also wins at once by taking Constantinople.<br><br>"
@@ -20,11 +21,12 @@ open(ROOT + "description.html", "w", encoding="utf-8").write(
 "and factories of four sizes.")
 open(ROOT + "README.md", "w", encoding="utf-8").write("""# First Balkan War (TripleA map)
 
-October 1912 – May 1913. The Balkan League (Bulgaria, Serbia, Montenegro, Greece) against the Ottoman Empire, with Romania on the Ottoman side.
+October 1912 – May 1913. The Balkan League (Bulgaria, Serbia, Montenegro, Greece) against the Ottoman Empire. Romania starts neutral and enters the war at round 5 (June 1913), or earlier if Bulgaria leaves the Danube unguarded.
 
 ![preview](preview.png)
 
 - 7 powers, 62 territories, 12 sea zones
+- Each round is about two months: rounds 1–4 follow the real war, round 5 onwards is a *what if*
 - Victory: 9 of 12 victory cities at the end of a round, or Constantinople for the League
 - Special units: redif, fortresses, trains and armoured trains (railways only), factories of four sizes
 

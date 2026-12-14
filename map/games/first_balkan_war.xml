@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <game>
-  <info name="First Balkan War" version="0.1"/>
+  <info name="First Balkan War" version="2.0"/>
   <loader javaClass="games.strategy.triplea.TripleA"/>
   <triplea minimumVersion="2.5"/>
   <diceSides value="6"/>
@@ -268,8 +268,8 @@
     <alliance player="Serbia" alliance="Balkan League"/>
     <alliance player="Montenegro" alliance="Balkan League"/>
     <alliance player="Greece" alliance="Balkan League"/>
-    <alliance player="Ottomans" alliance="Ottoman Empire and Romania"/>
-    <alliance player="Romania" alliance="Ottoman Empire and Romania"/>
+    <alliance player="Ottomans" alliance="Ottoman Empire"/>
+    <alliance player="Romania" alliance="Romania"/>
     <alliance player="Italy" alliance="Italy"/>
   </playerList>
   <unitList>
@@ -290,6 +290,11 @@
     <unit name="factory_3"/>
     <unit name="factory_4"/>
   </unitList>
+  <relationshipTypes>
+    <relationshipType name="War"/>
+    <relationshipType name="Allied"/>
+    <relationshipType name="Neutral"/>
+  </relationshipTypes>
   <territoryEffectList>
     <territoryEffect name="NoRailway"/>
   </territoryEffectList>
@@ -570,7 +575,7 @@
       <option name="unitsNotAllowed" value="train:armoured_train"/>
     </attachment>
     <attachment name="territoryAttachment" attachTo="Constantinople" javaClass="games.strategy.triplea.attachments.TerritoryAttachment" type="territory">
-      <option name="production" value="5"/>
+      <option name="production" value="6"/>
       <option name="capital" value="Ottomans"/>
       <option name="victoryCity" value="1"/>
     </attachment>
@@ -585,7 +590,7 @@
       <option name="territoryEffect" value="NoRailway"/>
     </attachment>
     <attachment name="territoryAttachment" attachTo="Adrianople" javaClass="games.strategy.triplea.attachments.TerritoryAttachment" type="territory">
-      <option name="production" value="3"/>
+      <option name="production" value="4"/>
       <option name="victoryCity" value="1"/>
     </attachment>
     <attachment name="territoryAttachment" attachTo="Rodosto" javaClass="games.strategy.triplea.attachments.TerritoryAttachment" type="territory">
@@ -606,7 +611,7 @@
       <option name="production" value="1"/>
     </attachment>
     <attachment name="territoryAttachment" attachTo="Smyrna" javaClass="games.strategy.triplea.attachments.TerritoryAttachment" type="territory">
-      <option name="production" value="2"/>
+      <option name="production" value="3"/>
     </attachment>
     <attachment name="territoryAttachment" attachTo="Konya" javaClass="games.strategy.triplea.attachments.TerritoryAttachment" type="territory">
       <option name="production" value="2"/>
@@ -631,7 +636,7 @@
       <option name="territoryEffect" value="NoRailway"/>
     </attachment>
     <attachment name="territoryAttachment" attachTo="Salonika" javaClass="games.strategy.triplea.attachments.TerritoryAttachment" type="territory">
-      <option name="production" value="4"/>
+      <option name="production" value="5"/>
       <option name="victoryCity" value="1"/>
     </attachment>
     <attachment name="territoryAttachment" attachTo="Serres" javaClass="games.strategy.triplea.attachments.TerritoryAttachment" type="territory">
@@ -797,6 +802,60 @@
     <attachment name="territoryAttachment" attachTo="Banat" javaClass="games.strategy.triplea.attachments.TerritoryAttachment" type="territory">
       <option name="isImpassable" value="true"/>
     </attachment>
+    <attachment name="relationshipTypeAttachment" attachTo="War" javaClass="games.strategy.triplea.attachments.RelationshipTypeAttachment" type="relationship">
+      <option name="archeType" value="war"/>
+    </attachment>
+    <attachment name="relationshipTypeAttachment" attachTo="Allied" javaClass="games.strategy.triplea.attachments.RelationshipTypeAttachment" type="relationship">
+      <option name="archeType" value="allied"/>
+    </attachment>
+    <attachment name="relationshipTypeAttachment" attachTo="Neutral" javaClass="games.strategy.triplea.attachments.RelationshipTypeAttachment" type="relationship">
+      <option name="archeType" value="neutral"/>
+    </attachment>
+    <attachment name="conditionAttachment_RomaniaNeutral" attachTo="Romania" javaClass="games.strategy.triplea.attachments.RulesAttachment" type="player">
+      <option name="relationship" value="Romania:Bulgaria:anyNeutral"/>
+    </attachment>
+    <attachment name="conditionAttachment_DanubeGuarded" attachTo="Bulgaria" javaClass="games.strategy.triplea.attachments.RulesAttachment" type="player">
+      <option name="directPresenceTerritories" value="Vidin:Ruse:Silistra" count="3"/>
+      <option name="unitPresence" value="infantry:redif:artillery:cavalry:machine_gun" count="2"/>
+    </attachment>
+    <attachment name="conditionAttachment_DanubeUnguarded" attachTo="Bulgaria" javaClass="games.strategy.triplea.attachments.RulesAttachment" type="player">
+      <option name="conditions" value="conditionAttachment_DanubeGuarded"/>
+      <option name="invert" value="true"/>
+    </attachment>
+    <attachment name="conditionAttachment_Round5" attachTo="Romania" javaClass="games.strategy.triplea.attachments.RulesAttachment" type="player">
+      <option name="rounds" value="5-+"/>
+    </attachment>
+    <attachment name="triggerAttachment_RomaniaEntersUnguarded" attachTo="Romania" javaClass="games.strategy.triplea.attachments.TriggerAttachment" type="player">
+      <option name="conditions" value="conditionAttachment_DanubeUnguarded:conditionAttachment_RomaniaNeutral"/>
+      <option name="when" value="after:bulgariaEndTurn"/>
+      <option name="relationshipChange" value="Romania:Bulgaria:any:War"/>
+      <option name="relationshipChange" value="Romania:Serbia:any:War"/>
+      <option name="relationshipChange" value="Romania:Montenegro:any:War"/>
+      <option name="relationshipChange" value="Romania:Greece:any:War"/>
+      <option name="relationshipChange" value="Romania:Ottomans:any:Allied"/>
+      <option name="notification" value="RomaniaUnguarded"/>
+      <option name="players" value="Bulgaria:Serbia:Montenegro:Greece:Ottomans:Romania"/>
+      <option name="uses" value="1"/>
+    </attachment>
+    <attachment name="triggerAttachment_RomaniaEntersRound5" attachTo="Romania" javaClass="games.strategy.triplea.attachments.TriggerAttachment" type="player">
+      <option name="conditions" value="conditionAttachment_Round5:conditionAttachment_RomaniaNeutral"/>
+      <option name="when" value="before:bulgariaPurchase"/>
+      <option name="relationshipChange" value="Romania:Bulgaria:any:War"/>
+      <option name="relationshipChange" value="Romania:Serbia:any:War"/>
+      <option name="relationshipChange" value="Romania:Montenegro:any:War"/>
+      <option name="relationshipChange" value="Romania:Greece:any:War"/>
+      <option name="relationshipChange" value="Romania:Ottomans:any:Allied"/>
+      <option name="notification" value="RomaniaRound5"/>
+      <option name="players" value="Bulgaria:Serbia:Montenegro:Greece:Ottomans:Romania"/>
+      <option name="uses" value="1"/>
+    </attachment>
+    <attachment name="triggerAttachment_RomaniaNoFundsWhileNeutral" attachTo="Romania" javaClass="games.strategy.triplea.attachments.TriggerAttachment" type="player">
+      <option name="conditions" value="conditionAttachment_RomaniaNeutral"/>
+      <option name="when" value="before:romaniaPurchase"/>
+      <option name="resource" value="PUs"/>
+      <option name="resourceCount" value="-999"/>
+      <option name="players" value="Romania"/>
+    </attachment>
     <attachment name="conditionAttachment_League9Cities" attachTo="Bulgaria" javaClass="games.strategy.triplea.attachments.RulesAttachment" type="player">
       <option name="alliedOwnershipTerritories" value="Constantinople:Adrianople:Salonika:Skopje:Scutari:Janina:Sofia:Belgrade:Cetinje:Athens:Bucharest:Rhodes" count="9"/>
     </attachment>
@@ -816,7 +875,7 @@
     <attachment name="triggerAttachment_OttomanVictory" attachTo="Ottomans" javaClass="games.strategy.triplea.attachments.TriggerAttachment" type="player">
       <option name="conditions" value="conditionAttachment_Ottomans9Cities"/>
       <option name="when" value="after:romaniaEndTurn"/>
-      <option name="players" value="Ottomans:Romania"/>
+      <option name="players" value="Ottomans"/>
       <option name="victory" value="The Ottoman Empire has repelled the Balkan League!"/>
     </attachment>
   </attachmentList>
@@ -895,9 +954,9 @@
       <unitPlacement unitType="machine_gun" territory="Sofia" quantity="1" owner="Bulgaria"/>
       <unitPlacement unitType="train" territory="Sofia" quantity="1" owner="Bulgaria"/>
       <unitPlacement unitType="factory_4" territory="Sofia" quantity="1" owner="Bulgaria"/>
-      <unitPlacement unitType="infantry" territory="Ruse" quantity="1" owner="Bulgaria"/>
-      <unitPlacement unitType="infantry" territory="Silistra" quantity="1" owner="Bulgaria"/>
-      <unitPlacement unitType="infantry" territory="Vidin" quantity="1" owner="Bulgaria"/>
+      <unitPlacement unitType="infantry" territory="Ruse" quantity="2" owner="Bulgaria"/>
+      <unitPlacement unitType="infantry" territory="Silistra" quantity="2" owner="Bulgaria"/>
+      <unitPlacement unitType="infantry" territory="Vidin" quantity="2" owner="Bulgaria"/>
       <unitPlacement unitType="infantry" territory="Varna" quantity="1" owner="Bulgaria"/>
       <unitPlacement unitType="factory_1" territory="Varna" quantity="1" owner="Bulgaria"/>
       <unitPlacement unitType="torpedo_boat" territory="West Black Sea" quantity="2" owner="Bulgaria"/>
@@ -939,16 +998,16 @@
       <unitPlacement unitType="infantry" territory="Chatalja" quantity="1" owner="Ottomans"/>
       <unitPlacement unitType="artillery" territory="Chatalja" quantity="1" owner="Ottomans"/>
       <unitPlacement unitType="fortress" territory="Chatalja" quantity="1" owner="Ottomans"/>
-      <unitPlacement unitType="infantry" territory="Adrianople" quantity="2" owner="Ottomans"/>
+      <unitPlacement unitType="infantry" territory="Adrianople" quantity="3" owner="Ottomans"/>
       <unitPlacement unitType="redif" territory="Adrianople" quantity="2" owner="Ottomans"/>
       <unitPlacement unitType="artillery" territory="Adrianople" quantity="2" owner="Ottomans"/>
       <unitPlacement unitType="fortress" territory="Adrianople" quantity="1" owner="Ottomans"/>
       <unitPlacement unitType="armoured_train" territory="Adrianople" quantity="1" owner="Ottomans"/>
       <unitPlacement unitType="factory_2" territory="Adrianople" quantity="1" owner="Ottomans"/>
-      <unitPlacement unitType="infantry" territory="Kirk Kilisse" quantity="2" owner="Ottomans"/>
+      <unitPlacement unitType="infantry" territory="Kirk Kilisse" quantity="3" owner="Ottomans"/>
       <unitPlacement unitType="redif" territory="Kirk Kilisse" quantity="2" owner="Ottomans"/>
       <unitPlacement unitType="artillery" territory="Kirk Kilisse" quantity="1" owner="Ottomans"/>
-      <unitPlacement unitType="infantry" territory="Lule Burgas" quantity="1" owner="Ottomans"/>
+      <unitPlacement unitType="infantry" territory="Lule Burgas" quantity="2" owner="Ottomans"/>
       <unitPlacement unitType="redif" territory="Lule Burgas" quantity="1" owner="Ottomans"/>
       <unitPlacement unitType="infantry" territory="Gallipoli" quantity="1" owner="Ottomans"/>
       <unitPlacement unitType="fortress" territory="Gallipoli" quantity="1" owner="Ottomans"/>
@@ -1019,10 +1078,17 @@
       <resourceGiven player="Serbia" resource="PUs" quantity="8"/>
       <resourceGiven player="Montenegro" resource="PUs" quantity="2"/>
       <resourceGiven player="Greece" resource="PUs" quantity="7"/>
-      <resourceGiven player="Ottomans" resource="PUs" quantity="34"/>
-      <resourceGiven player="Romania" resource="PUs" quantity="10"/>
+      <resourceGiven player="Ottomans" resource="PUs" quantity="38"/>
+      <resourceGiven player="Romania" resource="PUs" quantity="0"/>
       <resourceGiven player="Italy" resource="PUs" quantity="0"/>
     </resourceInitialize>
+    <relationshipInitialize>
+      <relationship type="Neutral" player1="Romania" player2="Bulgaria" roundValue="1"/>
+      <relationship type="Neutral" player1="Romania" player2="Serbia" roundValue="1"/>
+      <relationship type="Neutral" player1="Romania" player2="Montenegro" roundValue="1"/>
+      <relationship type="Neutral" player1="Romania" player2="Greece" roundValue="1"/>
+      <relationship type="Neutral" player1="Romania" player2="Ottomans" roundValue="1"/>
+    </relationshipInitialize>
   </initialize>
   <propertyList>
     <property name="mapName" value="first_balkan_war" editable="false"><string/></property>
@@ -1033,29 +1099,33 @@
     <property name="Use Destroyers and Artillery" value="true" editable="false"><boolean/></property>
     <property name="notes" value="&lt;table width=&quot;100%&quot; cellpadding=&quot;6&quot; cellspacing=&quot;0&quot;&gt;&lt;tr&gt;&lt;td bgcolor=&quot;#4A2E1E&quot;&gt;&lt;font color=&quot;#F4EBD3&quot; size=&quot;6&quot;&gt;&lt;b&gt;First Balkan War&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#E8D9B5&quot;&gt;&lt;i&gt;October 1912 &amp;ndash; May 1913 &amp;middot; 7 powers &amp;middot; 62 territories &amp;middot; 12 sea zones&lt;/i&gt;&lt;/font&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
 &lt;p&gt;&lt;b&gt;Four small kingdoms against an empire.&lt;/b&gt; In October 1912 Bulgaria, Serbia, Greece and Montenegro, bound together as the &lt;b&gt;Balkan League&lt;/b&gt;, declared war on the Ottoman Empire to drive it out of Europe. The League had the better armies, already deployed on the frontiers. The Empire had the larger economy, strong fortresses and railways, but its troops were worn out by the war with Italy and scattered from Thrace to Albania.&lt;/p&gt;
-&lt;p&gt;This scenario trades some history for balance: &lt;b&gt;Romania fights on the Ottoman side from the first turn&lt;/b&gt;, Italy guards Rhodes as an armed neutral, and Austria-Hungary closes the north-west. The League must win fast, before Ottoman money and reinforcements change the war.&lt;/p&gt;
+&lt;p&gt;Each round covers about &lt;b&gt;two months&lt;/b&gt;. Rounds 1&amp;ndash;4 follow the real war, from October 1912 to the Treaty of London in May 1913. Romania watches from behind the Danube, and from round 5 the scenario becomes a &lt;i&gt;what if&lt;/i&gt;: what if the war had gone on into the summer of 1913, when Romania did attack Bulgaria? Italy guards Rhodes as an armed neutral, and Austria-Hungary closes the north-west. The League must win fast, before Ottoman money and reinforcements change the war.&lt;/p&gt;
 &lt;p align=&quot;center&quot;&gt;&lt;img src=&quot;fbw_overview.jpg&quot; width=&quot;560&quot; height=&quot;579&quot;&gt;&lt;br&gt;&lt;font size=&quot;2&quot;&gt;&lt;i&gt;Starting position&lt;/i&gt;&lt;/font&gt;&lt;/p&gt;
 &lt;h2&gt;The sides&lt;/h2&gt;
 &lt;table border=&quot;1&quot; cellpadding=&quot;4&quot; cellspacing=&quot;0&quot; width=&quot;100%&quot;&gt;&lt;tr bgcolor=&quot;#E8DFC8&quot;&gt;&lt;th&gt;&lt;/th&gt;&lt;th&gt;Power&lt;/th&gt;&lt;th&gt;Starting PUs&lt;/th&gt;&lt;th&gt;Capital&lt;/th&gt;&lt;th&gt;Factories (units per turn)&lt;/th&gt;&lt;th&gt;Starting units&lt;/th&gt;&lt;/tr&gt;
 &lt;tr bgcolor=&quot;#F4EBD3&quot;&gt;&lt;td colspan=&quot;6&quot;&gt;&lt;b&gt;Balkan League&lt;/b&gt; &amp;mdash; 29 PUs&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;img src=&quot;fbw_flag_Bulgaria.png&quot; width=&quot;32&quot; height=&quot;22&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;font color=&quot;#3F8F3F&quot;&gt;&lt;b&gt;Bulgaria&lt;/b&gt;&lt;/font&gt;&lt;/td&gt;&lt;td align=&quot;center&quot;&gt;12&lt;/td&gt;&lt;td&gt;Sofia&lt;/td&gt;&lt;td&gt;Sofia (4), Varna (1)&lt;/td&gt;&lt;td align=&quot;center&quot;&gt;31&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;img src=&quot;fbw_flag_Bulgaria.png&quot; width=&quot;32&quot; height=&quot;22&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;font color=&quot;#3F8F3F&quot;&gt;&lt;b&gt;Bulgaria&lt;/b&gt;&lt;/font&gt;&lt;/td&gt;&lt;td align=&quot;center&quot;&gt;12&lt;/td&gt;&lt;td&gt;Sofia&lt;/td&gt;&lt;td&gt;Sofia (4), Varna (1)&lt;/td&gt;&lt;td align=&quot;center&quot;&gt;34&lt;/td&gt;&lt;/tr&gt;
 &lt;tr&gt;&lt;td&gt;&lt;img src=&quot;fbw_flag_Serbia.png&quot; width=&quot;32&quot; height=&quot;22&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;font color=&quot;#2C4C9C&quot;&gt;&lt;b&gt;Serbia&lt;/b&gt;&lt;/font&gt;&lt;/td&gt;&lt;td align=&quot;center&quot;&gt;8&lt;/td&gt;&lt;td&gt;Belgrade&lt;/td&gt;&lt;td&gt;Belgrade (3)&lt;/td&gt;&lt;td align=&quot;center&quot;&gt;23&lt;/td&gt;&lt;/tr&gt;
 &lt;tr&gt;&lt;td&gt;&lt;img src=&quot;fbw_flag_Montenegro.png&quot; width=&quot;32&quot; height=&quot;22&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;font color=&quot;#967034&quot;&gt;&lt;b&gt;Montenegro&lt;/b&gt;&lt;/font&gt;&lt;/td&gt;&lt;td align=&quot;center&quot;&gt;2&lt;/td&gt;&lt;td&gt;Cetinje&lt;/td&gt;&lt;td&gt;Cetinje (1)&lt;/td&gt;&lt;td align=&quot;center&quot;&gt;5&lt;/td&gt;&lt;/tr&gt;
 &lt;tr&gt;&lt;td&gt;&lt;img src=&quot;fbw_flag_Greece.png&quot; width=&quot;32&quot; height=&quot;22&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;font color=&quot;#58A8E0&quot;&gt;&lt;b&gt;Greece&lt;/b&gt;&lt;/font&gt;&lt;/td&gt;&lt;td align=&quot;center&quot;&gt;7&lt;/td&gt;&lt;td&gt;Athens&lt;/td&gt;&lt;td&gt;Athens (3)&lt;/td&gt;&lt;td align=&quot;center&quot;&gt;20&lt;/td&gt;&lt;/tr&gt;
-&lt;tr bgcolor=&quot;#F4EBD3&quot;&gt;&lt;td colspan=&quot;6&quot;&gt;&lt;b&gt;Ottoman Empire and Romania&lt;/b&gt; &amp;mdash; 44 PUs&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;img src=&quot;fbw_flag_Ottomans.png&quot; width=&quot;32&quot; height=&quot;22&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;font color=&quot;#B2262A&quot;&gt;&lt;b&gt;Ottomans&lt;/b&gt;&lt;/font&gt;&lt;/td&gt;&lt;td align=&quot;center&quot;&gt;34&lt;/td&gt;&lt;td&gt;Constantinople&lt;/td&gt;&lt;td&gt;Constantinople (4), Adrianople (2), Smyrna (3), Skopje (1), Salonika (2)&lt;/td&gt;&lt;td align=&quot;center&quot;&gt;72&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;&lt;img src=&quot;fbw_flag_Romania.png&quot; width=&quot;32&quot; height=&quot;22&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;font color=&quot;#E27C22&quot;&gt;&lt;b&gt;Romania&lt;/b&gt;&lt;/font&gt;&lt;/td&gt;&lt;td align=&quot;center&quot;&gt;10&lt;/td&gt;&lt;td&gt;Bucharest&lt;/td&gt;&lt;td&gt;Bucharest (3), Constanta (1)&lt;/td&gt;&lt;td align=&quot;center&quot;&gt;16&lt;/td&gt;&lt;/tr&gt;
+&lt;tr bgcolor=&quot;#F4EBD3&quot;&gt;&lt;td colspan=&quot;6&quot;&gt;&lt;b&gt;Ottoman Empire&lt;/b&gt; &amp;mdash; 38 PUs&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;img src=&quot;fbw_flag_Ottomans.png&quot; width=&quot;32&quot; height=&quot;22&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;font color=&quot;#B2262A&quot;&gt;&lt;b&gt;Ottomans&lt;/b&gt;&lt;/font&gt;&lt;/td&gt;&lt;td align=&quot;center&quot;&gt;38&lt;/td&gt;&lt;td&gt;Constantinople&lt;/td&gt;&lt;td&gt;Constantinople (4), Adrianople (2), Smyrna (3), Skopje (1), Salonika (2)&lt;/td&gt;&lt;td align=&quot;center&quot;&gt;75&lt;/td&gt;&lt;/tr&gt;
+&lt;tr bgcolor=&quot;#F4EBD3&quot;&gt;&lt;td colspan=&quot;6&quot;&gt;&lt;b&gt;Romania&lt;/b&gt; &amp;mdash; neutral at the start&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;img src=&quot;fbw_flag_Romania.png&quot; width=&quot;32&quot; height=&quot;22&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;font color=&quot;#E27C22&quot;&gt;&lt;b&gt;Romania&lt;/b&gt;&lt;/font&gt;&lt;/td&gt;&lt;td align=&quot;center&quot;&gt;0 (10 once at war)&lt;/td&gt;&lt;td&gt;Bucharest&lt;/td&gt;&lt;td&gt;Bucharest (3), Constanta (1)&lt;/td&gt;&lt;td align=&quot;center&quot;&gt;16&lt;/td&gt;&lt;/tr&gt;
 &lt;/table&gt;
-&lt;p&gt;&lt;img src=&quot;fbw_flag_Bulgaria.png&quot; width=&quot;32&quot; height=&quot;22&quot;&gt; &lt;b&gt;Bulgaria&lt;/b&gt; &amp;mdash; The strongest army of the League, massed on the Thracian border. Its goal is Adrianople and the road to Constantinople, but Romania waits behind the Danube.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;fbw_flag_Bulgaria.png&quot; width=&quot;32&quot; height=&quot;22&quot;&gt; &lt;b&gt;Bulgaria&lt;/b&gt; &amp;mdash; The strongest army of the League, massed on the Thracian border. Its goal is Adrianople and the road to Constantinople, but it must keep a guard on the Danube, or Romania will strike.&lt;/p&gt;
 &lt;p&gt;&lt;img src=&quot;fbw_flag_Serbia.png&quot; width=&quot;32&quot; height=&quot;22&quot;&gt; &lt;b&gt;Serbia&lt;/b&gt; &amp;mdash; A large army ready to strike south along the Morava and Vardar valleys towards Kumanovo and Skopje. The Austrian border on its flank is closed.&lt;/p&gt;
 &lt;p&gt;&lt;img src=&quot;fbw_flag_Montenegro.png&quot; width=&quot;32&quot; height=&quot;22&quot;&gt; &lt;b&gt;Montenegro&lt;/b&gt; &amp;mdash; Tiny but eager. Its only real target is the fortress of Scutari.&lt;/p&gt;
 &lt;p&gt;&lt;img src=&quot;fbw_flag_Greece.png&quot; width=&quot;32&quot; height=&quot;22&quot;&gt; &lt;b&gt;Greece&lt;/b&gt; &amp;mdash; The only navy of the League. Controls the Aegean, cuts Ottoman reinforcements to Macedonia and marches on Salonika and Janina.&lt;/p&gt;
 &lt;p&gt;&lt;img src=&quot;fbw_flag_Ottomans.png&quot; width=&quot;32&quot; height=&quot;22&quot;&gt; &lt;b&gt;Ottomans&lt;/b&gt; &amp;mdash; A large, rich empire with a weak and scattered army. Strong fortresses, interior railways and the factories of Anatolia must buy time until its economy turns the war around.&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;fbw_flag_Romania.png&quot; width=&quot;32&quot; height=&quot;22&quot;&gt; &lt;b&gt;Romania&lt;/b&gt; &amp;mdash; In this scenario Romania joins the Ottomans from the start. Its army crosses the Danube to strike Bulgaria from the north.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;fbw_flag_Romania.png&quot; width=&quot;32&quot; height=&quot;22&quot;&gt; &lt;b&gt;Romania&lt;/b&gt; &amp;mdash; A faction of its own, not a true Ottoman ally. Neutral at the start, it covets Silistra and Southern Dobruja. It enters the war against the League at the start of round 5 (June 1913, when it really attacked Bulgaria), or earlier if Bulgaria leaves the Danube unguarded. From then on it fights on the Ottoman side and its cities count towards Ottoman victory.&lt;/p&gt;
 &lt;p&gt;&lt;img src=&quot;fbw_flag_Italy.png&quot; width=&quot;32&quot; height=&quot;22&quot;&gt; &lt;b&gt;Italy&lt;/b&gt; &amp;mdash; Not a player. Italy holds Rhodes and keeps a strong fleet in the Sea of Rhodes. It never moves, but defends against anyone, blocking the southern sea route from Anatolia.&lt;/p&gt;
 &lt;h2&gt;Turn order&lt;/h2&gt;
 &lt;p&gt;&lt;img src=&quot;fbw_flag_Bulgaria.png&quot; width=&quot;32&quot; height=&quot;22&quot;&gt; Bulgaria &amp;rarr; &lt;img src=&quot;fbw_flag_Serbia.png&quot; width=&quot;32&quot; height=&quot;22&quot;&gt; Serbia &amp;rarr; &lt;img src=&quot;fbw_flag_Montenegro.png&quot; width=&quot;32&quot; height=&quot;22&quot;&gt; Montenegro &amp;rarr; &lt;img src=&quot;fbw_flag_Greece.png&quot; width=&quot;32&quot; height=&quot;22&quot;&gt; Greece &amp;rarr; &lt;img src=&quot;fbw_flag_Ottomans.png&quot; width=&quot;32&quot; height=&quot;22&quot;&gt; Ottomans &amp;rarr; &lt;img src=&quot;fbw_flag_Romania.png&quot; width=&quot;32&quot; height=&quot;22&quot;&gt; Romania&lt;/p&gt;
-&lt;p&gt;The whole League moves first, seizing the initiative as in October 1912. The Ottomans answer with their full weight, then Romania closes the round, striking a Bulgaria that has just sent its troops south.&lt;/p&gt;
+&lt;p&gt;The whole League moves first, seizing the initiative as in October 1912. The Ottomans answer with their full weight, then Romania closes the round: once at war, it strikes a Bulgaria that has just sent its troops south.&lt;/p&gt;
+&lt;h2&gt;Romania and the calendar&lt;/h2&gt;
+&lt;table border=&quot;1&quot; cellpadding=&quot;4&quot; cellspacing=&quot;0&quot;&gt;&lt;tr bgcolor=&quot;#E8DFC8&quot;&gt;&lt;th&gt;Round&lt;/th&gt;&lt;th&gt;Period&lt;/th&gt;&lt;th&gt;Historical events&lt;/th&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td align=&quot;center&quot;&gt;1&lt;/td&gt;&lt;td&gt;Oct&amp;ndash;Nov 1912&lt;/td&gt;&lt;td&gt;Kirk Kilisse, Lule Burgas, Kumanovo, fall of Salonika&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td align=&quot;center&quot;&gt;2&lt;/td&gt;&lt;td&gt;Dec 1912&amp;ndash;Jan 1913&lt;/td&gt;&lt;td&gt;Armistice; sieges of Adrianople, Scutari and Janina&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td align=&quot;center&quot;&gt;3&lt;/td&gt;&lt;td&gt;Feb&amp;ndash;Mar 1913&lt;/td&gt;&lt;td&gt;War resumes; Janina and Adrianople fall&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td align=&quot;center&quot;&gt;4&lt;/td&gt;&lt;td&gt;Apr&amp;ndash;May 1913&lt;/td&gt;&lt;td&gt;Scutari surrenders; Treaty of London&lt;/td&gt;&lt;/tr&gt;&lt;tr bgcolor=&quot;#F4EBD3&quot;&gt;&lt;td align=&quot;center&quot;&gt;&lt;b&gt;5&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;b&gt;Jun&amp;ndash;Jul 1913&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;b&gt;Romania attacks Bulgaria&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;p&gt;Romania is &lt;b&gt;neutral&lt;/b&gt; at the start: its territories cannot be entered and it collects no money. It declares war on the Balkan League and allies with the Ottomans:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;at the &lt;b&gt;start of round 5&lt;/b&gt;, or&lt;/li&gt;&lt;li&gt;earlier, at the end of any Bulgarian turn in which &lt;b&gt;Vidin, Ruse or Silistra holds fewer than 2 Bulgarian land units&lt;/b&gt; (infantry, artillery, cavalry or machine guns; trains do not count).&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;Bulgaria starts with exactly 2 units in each of the three Danube crossings. Moving even one of them south is a gamble. Once at war, Romania collects 10 PUs per turn and its army is already on the river.&lt;/p&gt;
 &lt;h2&gt;Victory&lt;/h2&gt;
 &lt;p&gt;There is &lt;b&gt;no turn limit&lt;/b&gt;. At the end of each round:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;the side that controls &lt;b&gt;9 of the 12 victory cities&lt;/b&gt; wins;&lt;/li&gt;&lt;li&gt;the &lt;b&gt;Balkan League wins immediately&lt;/b&gt; if it holds &lt;b&gt;Constantinople&lt;/b&gt;.&lt;/li&gt;&lt;/ul&gt;
 &lt;table border=&quot;1&quot; cellpadding=&quot;4&quot; cellspacing=&quot;0&quot;&gt;&lt;tr bgcolor=&quot;#E8DFC8&quot;&gt;&lt;th&gt;Victory city&lt;/th&gt;&lt;th&gt;Held at start by&lt;/th&gt;&lt;/tr&gt;
@@ -1072,7 +1142,7 @@
 &lt;tr&gt;&lt;td&gt;Bucharest&lt;/td&gt;&lt;td&gt;&lt;img src=&quot;fbw_flag_Romania.png&quot; width=&quot;32&quot; height=&quot;22&quot;&gt; Romania&lt;/td&gt;&lt;/tr&gt;
 &lt;tr&gt;&lt;td&gt;Rhodes&lt;/td&gt;&lt;td&gt;&lt;img src=&quot;fbw_flag_Italy.png&quot; width=&quot;32&quot; height=&quot;22&quot;&gt; Italy&lt;/td&gt;&lt;/tr&gt;
 &lt;/table&gt;
-&lt;p&gt;At the start the Ottomans and Romania hold 7, the League 4, and Italy holds Rhodes. Rhodes counts for whoever takes it: a costly shortcut instead of a hard siege.&lt;/p&gt;
+&lt;p&gt;At the start the Ottomans hold 6, the League 4, Romania holds Bucharest and Italy holds Rhodes. Bucharest counts for the Ottomans only once Romania is at war. Rhodes counts for whoever takes it: a costly shortcut instead of a hard siege.&lt;/p&gt;
 &lt;h2&gt;Units&lt;/h2&gt;
 &lt;table border=&quot;1&quot; cellpadding=&quot;3&quot; cellspacing=&quot;0&quot; width=&quot;100%&quot;&gt;&lt;tr bgcolor=&quot;#E8DFC8&quot;&gt;&lt;th&gt;&lt;/th&gt;&lt;th&gt;Unit&lt;/th&gt;&lt;th&gt;Att&lt;/th&gt;&lt;th&gt;Def&lt;/th&gt;&lt;th&gt;Move&lt;/th&gt;&lt;th&gt;Cost&lt;/th&gt;&lt;th&gt;Who&lt;/th&gt;&lt;th&gt;Notes&lt;/th&gt;&lt;/tr&gt;
 &lt;tr&gt;&lt;td&gt;&lt;img src=&quot;fbw_unit_infantry.png&quot; width=&quot;40&quot; height=&quot;40&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;b&gt;Infantry&lt;/b&gt;&lt;/td&gt;&lt;td align=&quot;center&quot;&gt;1&lt;/td&gt;&lt;td align=&quot;center&quot;&gt;2&lt;/td&gt;&lt;td align=&quot;center&quot;&gt;1&lt;/td&gt;&lt;td align=&quot;center&quot;&gt;3&lt;/td&gt;&lt;td&gt;All&lt;/td&gt;&lt;td&gt;&lt;font size=&quot;2&quot;&gt;Backbone of every army. +1 attack when paired with an artillery unit.&lt;/font&gt;&lt;/td&gt;&lt;/tr&gt;
@@ -1092,8 +1162,8 @@
 &lt;p&gt;Icons are drawn in each power&#x27;s colour. For example: &lt;img src=&quot;fbw_unit_Bulgaria_infantry.png&quot; width=&quot;32&quot; height=&quot;32&quot;&gt; &lt;img src=&quot;fbw_unit_Bulgaria_train.png&quot; width=&quot;32&quot; height=&quot;32&quot;&gt; &lt;img src=&quot;fbw_unit_Bulgaria_battleship.png&quot; width=&quot;32&quot; height=&quot;32&quot;&gt; &lt;img src=&quot;fbw_unit_Serbia_infantry.png&quot; width=&quot;32&quot; height=&quot;32&quot;&gt; &lt;img src=&quot;fbw_unit_Serbia_train.png&quot; width=&quot;32&quot; height=&quot;32&quot;&gt; &lt;img src=&quot;fbw_unit_Serbia_battleship.png&quot; width=&quot;32&quot; height=&quot;32&quot;&gt; &lt;img src=&quot;fbw_unit_Greece_infantry.png&quot; width=&quot;32&quot; height=&quot;32&quot;&gt; &lt;img src=&quot;fbw_unit_Greece_train.png&quot; width=&quot;32&quot; height=&quot;32&quot;&gt; &lt;img src=&quot;fbw_unit_Greece_battleship.png&quot; width=&quot;32&quot; height=&quot;32&quot;&gt;&lt;/p&gt;
 &lt;h2&gt;Map and special rules&lt;/h2&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Railways.&lt;/b&gt; Territories with a railway are marked by the dashed lines between cities. Trains can only stop in, and pass through, railway territories held by you or your allies. Main lines: Constantinople&amp;ndash;Adrianople&amp;ndash;Plovdiv&amp;ndash;Sofia&amp;ndash;Nis&amp;ndash;Belgrade, Salonika&amp;ndash;Skopje&amp;ndash;Nis along the Vardar, Salonika&amp;ndash;Monastir, and Salonika&amp;ndash;Dedeagach&amp;ndash;Adrianople. Albania, Epirus, Montenegro and the Sanjak have none.&lt;/li&gt;&lt;li&gt;&lt;b&gt;The Danube.&lt;/b&gt; It can only be crossed at four points, marked by circles on the river: Vidin&amp;ndash;Craiova, Ruse&amp;ndash;Bucharest, Silistra&amp;ndash;Dobruja and Varna&amp;ndash;Constanta.&lt;/li&gt;&lt;li&gt;&lt;b&gt;The Straits.&lt;/b&gt; Constantinople is reached by land only through Chatalja, and by sea from the Black Sea or by forcing the Dardanelles and the Sea of Marmara. Constantinople and Bursa are linked across the Bosphorus.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Rhodes and the Italian fleet.&lt;/b&gt; Aydin and Adalia reach the sea only through the Sea of Rhodes. Ottoman troops raised in southern Anatolia must either march overland to Bursa or fight the Italian fleet. Italy never rebuilds: once its fleet is sunk the route stays open.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Austria-Hungary&lt;/b&gt; (Bosnia, Herzegovina-Dalmatia, Banat) is impassable.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Fortresses&lt;/b&gt; guard Constantinople, Chatalja, Adrianople, Gallipoli, Janina and Scutari.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Aegean islands.&lt;/b&gt; Lemnos, Lesbos and Chios are worth 1 PU each and are lightly held: easy targets for the Greek navy.&lt;/li&gt;&lt;/ul&gt;
 &lt;h2&gt;Strategy notes&lt;/h2&gt;
-&lt;p&gt;&lt;b&gt;Balkan League.&lt;/b&gt; Every round of delay favours the Ottomans: their income is larger and their losses at first are mostly 0-PU border territories. Coordinate the four fronts so that the Ottomans cannot shift troops by rail from one to another. Salonika is the key: it is the hub of three railways and a factory. Greece must keep the Aegean, or Anatolian reinforcements will reach Macedonia. Bulgaria must never strip the Danube: Romania moves right after the Ottomans.&lt;/p&gt;
-&lt;p&gt;&lt;b&gt;Ottomans and Romania.&lt;/b&gt; Trade space for time. Hold the fortresses, use interior railways to plug gaps, and build where it matters: Constantinople and Smyrna are far from the front but safe. A credible threat from Romania ties down Bulgarian troops. Rebuilding the fleet can win back the Aegean and reopen the sea route to Salonika.&lt;/p&gt;
-&lt;hr&gt;&lt;p&gt;&lt;font size=&quot;2&quot;&gt;Map data: Natural Earth (public domain), coastlines, rivers and relief. 1912 borders approximated for gameplay. Version 1.0.&lt;/font&gt;&lt;/p&gt;" editable="false"><string/></property>
+&lt;p&gt;&lt;b&gt;Balkan League.&lt;/b&gt; Every round of delay favours the Ottomans: their income is larger and their losses at first are mostly 0-PU border territories. Coordinate the four fronts so that the Ottomans cannot shift troops by rail from one to another. Salonika is the key: it is the hub of three railways and a factory. Greece must keep the Aegean, or Anatolian reinforcements will reach Macedonia. Bulgaria must weigh every unit it takes off the Danube: an early Romanian entry can be worth it only if Adrianople falls in exchange.&lt;/p&gt;
+&lt;p&gt;&lt;b&gt;Ottomans.&lt;/b&gt; Trade space for time. Hold the fortresses, use interior railways to plug gaps, and build where it matters: Constantinople and Smyrna are far from the front but safe. Every round you survive brings Romania closer: from round 5 Bulgaria fights on two fronts. Rebuilding the fleet can win back the Aegean and reopen the sea route to Salonika.&lt;/p&gt;
+&lt;hr&gt;&lt;p&gt;&lt;font size=&quot;2&quot;&gt;Map data: Natural Earth (public domain), coastlines, rivers and relief. 1912 borders approximated for gameplay. Version 2.0.&lt;/font&gt;&lt;/p&gt;" editable="false"><string/></property>
   </propertyList>
 </game>

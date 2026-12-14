@@ -87,17 +87,17 @@ WHO = {
  "cruiser": "All", "torpedo_boat": "All", "transport": "All",
 }
 SIDE_TEXT = {
- "Bulgaria": "The strongest army of the League, massed on the Thracian border. Its goal is Adrianople and the road to Constantinople, but Romania waits behind the Danube.",
+ "Bulgaria": "The strongest army of the League, massed on the Thracian border. Its goal is Adrianople and the road to Constantinople, but it must keep a guard on the Danube, or Romania will strike.",
  "Serbia": "A large army ready to strike south along the Morava and Vardar valleys towards Kumanovo and Skopje. The Austrian border on its flank is closed.",
  "Montenegro": "Tiny but eager. Its only real target is the fortress of Scutari.",
  "Greece": "The only navy of the League. Controls the Aegean, cuts Ottoman reinforcements to Macedonia and marches on Salonika and Janina.",
  "Ottomans": "A large, rich empire with a weak and scattered army. Strong fortresses, interior railways and the factories of Anatolia must buy time until its economy turns the war around.",
- "Romania": "In this scenario Romania joins the Ottomans from the start. Its army crosses the Danube to strike Bulgaria from the north.",
+ "Romania": "A faction of its own, not a true Ottoman ally. Neutral at the start, it covets Silistra and Southern Dobruja. It enters the war against the League at the start of round 5 (June 1913, when it really attacked Bulgaria), or earlier if Bulgaria leaves the Danube unguarded. From then on it fights on the Ottoman side and its cities count towards Ottoman victory.",
  "Italy": "Not a player. Italy holds Rhodes and keeps a strong fleet in the Sea of Rhodes. It never moves, but defends against anyone, blocking the southern sea route from Anatolia.",
 }
 
 league = [p for p in players if alliance[p] == alliance["Bulgaria"]]
-otto = [p for p in players if alliance[p] == alliance["Ottomans"]]
+otto = ["Ottomans"]
 sum_l = sum(pus[p] for p in league); sum_o = sum(pus[p] for p in otto)
 
 H = []
@@ -110,7 +110,9 @@ w('<p><b>Four small kingdoms against an empire.</b> In October 1912 Bulgaria, Se
   'bound together as the <b>Balkan League</b>, declared war on the Ottoman Empire to drive it out of Europe. '
   'The League had the better armies, already deployed on the frontiers. The Empire had the larger economy, '
   'strong fortresses and railways, but its troops were worn out by the war with Italy and scattered from Thrace to Albania.</p>')
-w('<p>This scenario trades some history for balance: <b>Romania fights on the Ottoman side from the first turn</b>, '
+w('<p>Each round covers about <b>two months</b>. Rounds 1&ndash;4 follow the real war, from October 1912 to the Treaty of London in May 1913. '
+  'Romania watches from behind the Danube, and from round 5 the scenario becomes a <i>what if</i>: '
+  'what if the war had gone on into the summer of 1913, when Romania did attack Bulgaria? '
   'Italy guards Rhodes as an armed neutral, and Austria-Hungary closes the north-west. '
   'The League must win fast, before Ottoman money and reinforcements change the war.</p>')
 w('<p align="center"><img src="fbw_overview.jpg" width="560" height="579"><br>'
@@ -126,14 +128,33 @@ for group, name, tot in ((league, alliance["Bulgaria"], sum_l), (otto, alliance[
         w(f'<tr><td>{flag(p)}</td><td><font color="{hexc(NATIONS[p])}"><b>{E(p)}</b></font></td>'
           f'<td align="center">{pus[p]}</td><td>{E(capital.get(p, "-"))}</td><td>{fac}</td>'
           f'<td align="center">{start_units.get(p, 0)}</td></tr>')
+fac = ", ".join(f"{E(t)} ({n})" for t, n in factories.get("Romania", []))
+w(f'<tr bgcolor="#F4EBD3"><td colspan="6"><b>Romania</b> &mdash; neutral at the start</td></tr>')
+w(f'<tr><td>{flag("Romania")}</td><td><font color="{hexc(NATIONS["Romania"])}"><b>Romania</b></font></td>'
+  f'<td align="center">0 (10 once at war)</td><td>{E(capital.get("Romania", "-"))}</td><td>{fac}</td>'
+  f'<td align="center">{start_units.get("Romania", 0)}</td></tr>')
 w('</table>')
-for p in league + otto + ["Italy"]:
+for p in league + otto + ["Romania", "Italy"]:
     w(f'<p>{flag(p)} <b>{E(p)}</b> &mdash; {E(SIDE_TEXT[p])}</p>')
 
 w('<h2>Turn order</h2>')
 w('<p>' + ' &rarr; '.join(f'{flag(p)} {E(p)}' for p in order) + '</p>')
 w('<p>The whole League moves first, seizing the initiative as in October 1912. The Ottomans answer with their full weight, '
-  'then Romania closes the round, striking a Bulgaria that has just sent its troops south.</p>')
+  'then Romania closes the round: once at war, it strikes a Bulgaria that has just sent its troops south.</p>')
+w('<h2>Romania and the calendar</h2>')
+w('<table border="1" cellpadding="4" cellspacing="0"><tr bgcolor="#E8DFC8"><th>Round</th><th>Period</th><th>Historical events</th></tr>'
+  '<tr><td align="center">1</td><td>Oct&ndash;Nov 1912</td><td>Kirk Kilisse, Lule Burgas, Kumanovo, fall of Salonika</td></tr>'
+  '<tr><td align="center">2</td><td>Dec 1912&ndash;Jan 1913</td><td>Armistice; sieges of Adrianople, Scutari and Janina</td></tr>'
+  '<tr><td align="center">3</td><td>Feb&ndash;Mar 1913</td><td>War resumes; Janina and Adrianople fall</td></tr>'
+  '<tr><td align="center">4</td><td>Apr&ndash;May 1913</td><td>Scutari surrenders; Treaty of London</td></tr>'
+  '<tr bgcolor="#F4EBD3"><td align="center"><b>5</b></td><td><b>Jun&ndash;Jul 1913</b></td><td><b>Romania attacks Bulgaria</b></td></tr></table>')
+w('<p>Romania is <b>neutral</b> at the start: its territories cannot be entered and it collects no money. '
+  'It declares war on the Balkan League and allies with the Ottomans:</p><ul>'
+  '<li>at the <b>start of round 5</b>, or</li>'
+  '<li>earlier, at the end of any Bulgarian turn in which <b>Vidin, Ruse or Silistra holds fewer than 2 Bulgarian land units</b> '
+  '(infantry, artillery, cavalry or machine guns; trains do not count).</li></ul>'
+  '<p>Bulgaria starts with exactly 2 units in each of the three Danube crossings. Moving even one of them south is a gamble. '
+  'Once at war, Romania collects 10 PUs per turn and its army is already on the river.</p>')
 
 w('<h2>Victory</h2>')
 w('<p>There is <b>no turn limit</b>. At the end of each round:</p><ul>'
@@ -144,8 +165,9 @@ for t in vcs:
     o = owner[t]
     w(f'<tr><td>{E(t)}</td><td>{flag(o)} {E(o)}</td></tr>')
 w('</table>')
-w(f'<p>At the start the Ottomans and Romania hold {sum(1 for t in vcs if alliance.get(owner[t]) == alliance["Ottomans"])}, '
-  f'the League {sum(1 for t in vcs if alliance.get(owner[t]) == alliance["Bulgaria"])}, and Italy holds Rhodes. '
+w(f'<p>At the start the Ottomans hold {sum(1 for t in vcs if owner[t] == "Ottomans")}, '
+  f'the League {sum(1 for t in vcs if alliance.get(owner[t]) == alliance["Bulgaria"])}, Romania holds Bucharest and Italy holds Rhodes. '
+  'Bucharest counts for the Ottomans only once Romania is at war. '
   'Rhodes counts for whoever takes it: a costly shortcut instead of a hard siege.</p>')
 
 w('<h2>Units</h2>')
@@ -188,14 +210,14 @@ w('<p><b>Balkan League.</b> Every round of delay favours the Ottomans: their inc
   'at first are mostly 0-PU border territories. Coordinate the four fronts so that the Ottomans cannot shift troops '
   'by rail from one to another. Salonika is the key: it is the hub of three railways and a factory. '
   'Greece must keep the Aegean, or Anatolian reinforcements will reach Macedonia. '
-  'Bulgaria must never strip the Danube: Romania moves right after the Ottomans.</p>')
-w('<p><b>Ottomans and Romania.</b> Trade space for time. Hold the fortresses, use interior railways to plug gaps, '
+  'Bulgaria must weigh every unit it takes off the Danube: an early Romanian entry can be worth it only if Adrianople falls in exchange.</p>')
+w('<p><b>Ottomans.</b> Trade space for time. Hold the fortresses, use interior railways to plug gaps, '
   'and build where it matters: Constantinople and Smyrna are far from the front but safe. '
-  'A credible threat from Romania ties down Bulgarian troops. Rebuilding the fleet can win back the Aegean '
+  'Every round you survive brings Romania closer: from round 5 Bulgaria fights on two fronts. Rebuilding the fleet can win back the Aegean '
   'and reopen the sea route to Salonika.</p>')
 
 w('<hr><p><font size="2">Map data: Natural Earth (public domain), coastlines, rivers and relief. '
-  '1912 borders approximated for gameplay. Version 1.0.</font></p>')
+  '1912 borders approximated for gameplay. Version 2.0.</font></p>')
 
 page = "\n".join(H)
 open(MAP + "games/first_balkan_war.notes.html", "w", encoding="utf-8").write(page)

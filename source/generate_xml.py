@@ -10,25 +10,25 @@ def t(name, owner, pu=0, rail=False, vc=False, cap=None):
 O, R, B, S, M, G, I = "Ottomans", "Romania", "Bulgaria", "Serbia", "Montenegro", "Greece", "Italy"
 
 # Tracia
-t("Constantinople", O, 5, True, True, O)
+t("Constantinople", O, 6, True, True, O)
 t("Chatalja", O, 1, True)
 t("Lule Burgas", O, 0, True)
 t("Kirk Kilisse", O, 0)
-t("Adrianople", O, 3, True, True)
+t("Adrianople", O, 4, True, True)
 t("Rodosto", O, 0)
 t("Gallipoli", O, 1)
 t("Dedeagach", O, 1, True)
 t("Gumuljina", O, 0, True)
 # Anatolia
 t("Bursa", O, 1, True)
-t("Smyrna", O, 2, True)
+t("Smyrna", O, 3, True)
 t("Konya", O, 2, True)
 t("Aydin", O, 1, True)
 t("Adalia", O, 1)
 # Isole egee
 t("Lemnos", O, 1); t("Lesbos", O, 1); t("Chios", O, 1)
 # Macedonia
-t("Salonika", O, 4, True, True)
+t("Salonika", O, 5, True, True)
 t("Serres", O, 0, True)
 t("Kavala", O, 0, True)
 t("Shtip", O, 0, True)
@@ -203,7 +203,7 @@ u(B, "Stara Zagora", infantry=6, artillery=3, cavalry=1)
 u(B, "Plovdiv", infantry=4, artillery=2, cavalry=1)
 u(B, "Kyustendil", infantry=3, artillery=1)
 u(B, "Sofia", infantry=2, machine_gun=1, train=1, factory_4=1)
-u(B, "Ruse", infantry=1); u(B, "Silistra", infantry=1); u(B, "Vidin", infantry=1)
+u(B, "Ruse", infantry=2); u(B, "Silistra", infantry=2); u(B, "Vidin", infantry=2)
 u(B, "Varna", infantry=1, factory_1=1)
 u(B, "West Black Sea", torpedo_boat=2)
 # Serbia
@@ -225,9 +225,9 @@ u(G, "Ionian Sea", torpedo_boat=1)
 # Ottomans - Tracia
 u(O, "Constantinople", infantry=2, redif=2, fortress=1, train=1, factory_4=1)
 u(O, "Chatalja", infantry=1, artillery=1, fortress=1)
-u(O, "Adrianople", infantry=2, redif=2, artillery=2, fortress=1, armoured_train=1, factory_2=1)
-u(O, "Kirk Kilisse", infantry=2, redif=2, artillery=1)
-u(O, "Lule Burgas", infantry=1, redif=1)
+u(O, "Adrianople", infantry=3, redif=2, artillery=2, fortress=1, armoured_train=1, factory_2=1)
+u(O, "Kirk Kilisse", infantry=3, redif=2, artillery=1)
+u(O, "Lule Burgas", infantry=2, redif=1)
 u(O, "Gallipoli", infantry=1, fortress=1)
 u(O, "Dedeagach", redif=1); u(O, "Rodosto", redif=1)
 # Ottomans - Anatolia
@@ -264,7 +264,7 @@ for owner, terr, unit, qty in P:
 
 PLAYERS = [B, S, M, G, O, R, I]
 ALLIANCE = {B: "Balkan League", S: "Balkan League", M: "Balkan League", G: "Balkan League",
-            O: "Ottoman Empire and Romania", R: "Ottoman Empire and Romania", I: "Italy"}
+            O: "Ottoman Empire", R: "Romania", I: "Italy"}
 TURN_ORDER = [B, S, M, G, O, R]  # l'Italy non ha turni: difende soltanto
 
 # ---------------- SCRITTURA ----------------
@@ -272,7 +272,7 @@ L = []
 w = L.append
 w('<?xml version="1.0" encoding="UTF-8"?>')
 w('<game>')
-w('  <info name="First Balkan War" version="0.1"/>')
+w('  <info name="First Balkan War" version="2.0"/>')
 w('  <loader javaClass="games.strategy.triplea.TripleA"/>')
 w('  <triplea minimumVersion="2.5"/>')
 w('  <diceSides value="6"/>')
@@ -295,6 +295,10 @@ w('  <unitList>')
 for n in list(UNITS) + list(FACTORIES):
     w(f'    <unit name={q(n)}/>')
 w('  </unitList>')
+w('  <relationshipTypes>')
+for rt in ("War", "Allied", "Neutral"):
+    w(f'    <relationshipType name="{rt}"/>')
+w('  </relationshipTypes>')
 w('  <territoryEffectList>\n    <territoryEffect name="NoRailway"/>\n  </territoryEffectList>')
 
 w('  <gamePlay>')
@@ -379,6 +383,34 @@ for n, d in T.items():
             opts.append(("territoryEffect", "NoRailway"))
     att("territoryAttachment", n, "TerritoryAttachment", "territory", opts)
 
+for rt, arche in (("War", "war"), ("Allied", "allied"), ("Neutral", "neutral")):
+    att("relationshipTypeAttachment", rt, "RelationshipTypeAttachment", "relationship", [("archeType", arche)])
+
+# ---------- ROMANIA: neutrale fino al round 5, o prima se il Danubio resta sguarnito ----------
+LEAGUE = [B, S, M, G]
+romania_war = [("relationshipChange", f"{R}:{p}:any:War") for p in LEAGUE] + [("relationshipChange", f"{R}:{O}:any:Allied")]
+att("conditionAttachment_RomaniaNeutral", R, "RulesAttachment", "player",
+    [("relationship", f"{R}:{B}:anyNeutral")])
+# il nord bulgaro e' presidiato se Vidin, Ruse e Silistra hanno ciascuna almeno 2 unita' bulgare di terra
+att("conditionAttachment_DanubeGuarded", B, "RulesAttachment", "player", [
+    ("directPresenceTerritories", "Vidin:Ruse:Silistra", 3),
+    ("unitPresence", "infantry:redif:artillery:cavalry:machine_gun", 2)])
+att("conditionAttachment_DanubeUnguarded", B, "RulesAttachment", "player", [
+    ("conditions", "conditionAttachment_DanubeGuarded"), ("invert", "true")])
+att("conditionAttachment_Round5", R, "RulesAttachment", "player", [("rounds", "5-+")])
+att("triggerAttachment_RomaniaEntersUnguarded", R, "TriggerAttachment", "player",
+    [("conditions", "conditionAttachment_DanubeUnguarded:conditionAttachment_RomaniaNeutral"),
+     ("when", "after:bulgariaEndTurn")] + romania_war +
+    [("notification", "RomaniaUnguarded"), ("players", ":".join([B, S, M, G, O, R])), ("uses", 1)])
+att("triggerAttachment_RomaniaEntersRound5", R, "TriggerAttachment", "player",
+    [("conditions", "conditionAttachment_Round5:conditionAttachment_RomaniaNeutral"),
+     ("when", "before:bulgariaPurchase")] + romania_war +
+    [("notification", "RomaniaRound5"), ("players", ":".join([B, S, M, G, O, R])), ("uses", 1)])
+# finche' e' neutrale la Romania non accumula denaro
+att("triggerAttachment_RomaniaNoFundsWhileNeutral", R, "TriggerAttachment", "player", [
+    ("conditions", "conditionAttachment_RomaniaNeutral"), ("when", "before:romaniaPurchase"),
+    ("resource", "PUs"), ("resourceCount", -999), ("players", R)])
+
 VC = [n for n, d in T.items() if d["vc"]]
 vclist = ":".join(VC)
 att("conditionAttachment_League9Cities", B, "RulesAttachment", "player",
@@ -394,7 +426,7 @@ att("triggerAttachment_LeagueVictory", B, "TriggerAttachment", "player", [
     ("victory", "The Balkan League has won the war!")])
 att("triggerAttachment_OttomanVictory", O, "TriggerAttachment", "player", [
     ("conditions", "conditionAttachment_Ottomans9Cities"), ("when", "after:romaniaEndTurn"),
-    ("players", "Ottomans:Romania"),
+    ("players", "Ottomans"),
     ("victory", "The Ottoman Empire has repelled the Balkan League!")])
 w('  </attachmentList>')
 
@@ -413,9 +445,14 @@ income = {p: 0 for p in PLAYERS}
 for d in T.values():
     if d["owner"]:
         income[d["owner"]] += d["pu"]
+income[R] = 0  # la Romania parte senza denaro: incassa solo dopo l'entrata in guerra
 for p in PLAYERS:
     w(f'      <resourceGiven player={q(p)} resource="PUs" quantity="{income[p]}"/>')
 w('    </resourceInitialize>')
+w('    <relationshipInitialize>')
+for p in (B, S, M, G, O):
+    w(f'      <relationship type="Neutral" player1={q(R)} player2={q(p)} roundValue="1"/>')
+w('    </relationshipInitialize>')
 w('  </initialize>')
 
 w('  <propertyList>')
